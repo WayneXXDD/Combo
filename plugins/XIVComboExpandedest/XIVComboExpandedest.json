@@ -2,7 +2,7 @@
   "Author": "attick, daemitus, alymphocyte, grammernatzi",
   "Name": "XIV Combo Expandedest (Wayne)",
   "InternalName": "XIVComboExpandedest",
-  "AssemblyVersion": "1.5.0.96",
+  "AssemblyVersion": "1.5.0.97",
   "Description": "This is an enhanced version of XIVCombo with a variety of new added features.\nThis is mutually exclusive with other XIVCombo versions, so make sure they do not conflict!",
   "ApplicableVersion": "any",
   "RepoUrl": "https://github.com/WayneXXDD/Combo",
@@ -21,5 +21,5 @@
   "DownloadLinkTesting": "https://raw.githubusercontent.com/WayneXXDD/Combo/plugin-repo/plugins/XIVComboExpandedest/latest.zip",
   "IsHide": false,
   "IsTestingExclusive": false,
-  "LastUpdate": 1796208772
+  "LastUpdate": 1796727166
 }
