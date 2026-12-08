@@ -297,7 +297,7 @@ namespace XIVComboExpandedestPlugin
 
         [OrderedEnum]
         [ParentCombo(BardRadiantFeature)]
-        [CustomComboInfo("Radiant Voice Evil Option", "Replaces Radiant Finale with Battle Voice after Radiant Finale is used, instead.", BRD.JobID, BRD.RadiantFinale)]
+        [CustomComboInfo("Radiant Voice Evil Option", "Use Radiant Finale before Battle Voice. Automatically active in Futures Rewritten (Ultimate) when Radiant Voice is enabled. Check this option to use the same order everywhere.", BRD.JobID, BRD.RadiantFinale)]
         BardRadiantVoiceOption = 2315,
 
         [OrderedEnum]

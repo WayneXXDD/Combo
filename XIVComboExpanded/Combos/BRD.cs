@@ -223,11 +223,15 @@ namespace XIVComboExpandedestPlugin.Combos
 
     internal class BardRadiantFeature : CustomCombo
     {
+        private const ushort FuturesRewrittenUltimateTerritoryId = 1238;
+
         protected override CustomComboPreset Preset => CustomComboPreset.BardRadiantFeature;
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (IsEnabled(CustomComboPreset.BardRadiantVoiceOption) && IsActionOffCooldown(BRD.RadiantFinale) && level >= BRD.Levels.RadiantFinale)
+            var finaleFirst = IsEnabled(CustomComboPreset.BardRadiantVoiceOption)
+                || Service.ClientState.TerritoryType == FuturesRewrittenUltimateTerritoryId;
+            if (finaleFirst && IsActionOffCooldown(BRD.RadiantFinale) && level >= BRD.Levels.RadiantFinale)
                 return actionID;
             if ((CanUseAction(BRD.BattleVoice) || level < BRD.Levels.RadiantFinale) && IsActionOffCooldown(BRD.BattleVoice))
                 return BRD.BattleVoice;
