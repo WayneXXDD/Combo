@@ -108,8 +108,12 @@ namespace XIVComboExpandedestPlugin
         internal static IPluginLog PluginLog { get; private set; } = null!;
 
         /// <summary>
-        /// Gets the Dalamud object table.
+        /// Gets duty reset events.
         /// </summary>
+        [PluginService]
+        internal static IDutyState DutyState { get; private set; } = null!;
+
+        /// <summary>Gets the Dalamud object table.</summary>
         [PluginService]
         internal static IObjectTable ObjectTable { get; private set; } = null!;
     }

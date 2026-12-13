@@ -50,6 +50,8 @@ jobs:
         env:
           DOTNET_CLI_TELEMETRY_OPTOUT: '1'
         run: |
+          dotnet run --project combo/tests/BardFru.Tests/BardFru.Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Bard FRU tests failed.' }
           dotnet run --project combo/tests/Beastmaster.Tests/Beastmaster.Tests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { throw 'Combo tests failed.' }
           dotnet build combo/XIVComboExpanded/XIVComboExpanded.csproj -c Release "-p:DalamudLibPath=$env:DALAMUD_LIB_PATH/"

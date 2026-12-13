@@ -6,7 +6,10 @@
   "RepoUrl": "https://github.com/Grammernatzi/XIVComboPluginExpandedest",
   "IconUrl": "https://raw.githubusercontent.com/grammernatzi/XIVComboPluginExpandedest/master/res/icon.png",
   "ImageUrls": [],
-  "Changelog": "1.5.0.96:
+  "Changelog": "1.5.0.98:
+    * BRD Radiant Voice: automatic Finale-first order only in FRU phase 4. Manual override still applies everywhere.
+
+    1.5.0.96:
     * Added seven Beastmaster combo and helper features adapted from WrathCombo.
     * Added TP thresholds, optional beast cycling, Infinitive setup, and Borrow horn settings.
     * Beastmaster features are opt-in under /pcombo > Beastmaster.

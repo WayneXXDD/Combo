@@ -39,6 +39,7 @@ namespace XIVComboExpandedestPlugin
             Service.Address.Setup(Service.SigScanner);
 
             Service.IconReplacer = new IconReplacer();
+            Combos.BardFruPhase.Initialize();
 
             Service.BeastmasterState = new BeastmasterState();
 
@@ -75,6 +76,7 @@ namespace XIVComboExpandedestPlugin
 
             Service.BeastmasterState.Dispose();
             Service.IconReplacer.Dispose();
+            Combos.BardFruPhase.Dispose();
         }
 
         private void OnOpenConfigUi()
