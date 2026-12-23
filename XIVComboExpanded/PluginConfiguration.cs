@@ -76,6 +76,11 @@ namespace XIVComboExpandedestPlugin
         /// </summary>
         public double LucidCooldownOffset { get; set; } = 0;
 
+        /// <summary>
+        /// Gets or sets a value indicating whether Burst Shot switches to AoE against both FRU P4 bosses.
+        /// </summary>
+        public bool BardFruTwinTargets { get; set; } = true;
+
         public int BeastmasterInstinctualTP { get; set; } = 100;
         public int BeastmasterIntentionalTP { get; set; } = 100;
         public bool BeastmasterInfinitiveCombo { get; set; } = false;

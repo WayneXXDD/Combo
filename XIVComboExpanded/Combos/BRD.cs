@@ -70,6 +70,7 @@ namespace XIVComboExpandedestPlugin.Combos
                 BiteUpgrade = 64,
                 RefulgentArrow = 70,
                 BurstShot = 76,
+                Ladonsbite = 82,
                 RadiantFinale = 90;
         }
     }
@@ -80,17 +81,20 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (actionID == BRD.HeavyShot || actionID == BRD.BurstShot)
-            {
-                var gauge = GetJobGauge<BRDGauge>();
-                // if (IsEnabled(CustomComboPreset.BardApexFeature) && (gauge.SoulVoice == 100 || OriginalHook(BRD.ApexArrow) != BRD.ApexArrow))
-                //    return OriginalHook(BRD.ApexArrow);
+            if (actionID != BRD.HeavyShot && actionID != BRD.BurstShot)
+                return actionID;
 
-                if (HasEffect(BRD.Buffs.HawksEye) || HasEffect(BRD.Buffs.Barrage))
+            var hawksEye = HasEffect(BRD.Buffs.HawksEye);
+            if (level >= BRD.Levels.Ladonsbite && Service.Configuration.BardFruTwinTargets && BardFruPhase.BothBossesAvailable())
+            {
+                // Barrage can coexist with Hawk's Eye. Always spend it on the single-target triple.
+                if (HasEffect(BRD.Buffs.Barrage))
                     return OriginalHook(BRD.StraightShot);
+
+                return OriginalHook(hawksEye ? BRD.Shadowbite : BRD.Ladonsbite);
             }
 
-            return actionID;
+            return hawksEye || HasEffect(BRD.Buffs.Barrage) ? OriginalHook(BRD.StraightShot) : actionID;
         }
     }
 

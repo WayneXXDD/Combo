@@ -184,6 +184,20 @@ namespace XIVComboExpandedestPlugin
                             ImGui.Spacing();
                         }
 
+                        if (preset == CustomComboPreset.BardStraightShotUpgradeFeature && enabled)
+                        {
+                            var twinTargets = Service.Configuration.BardFruTwinTargets;
+                            ImGui.Indent();
+                            if (ImGui.Checkbox("FRU P4 雙王切換多體##BardFruTwinTargets", ref twinTargets))
+                            {
+                                Service.Configuration.BardFruTwinTargets = twinTargets;
+                                Service.Configuration.Save();
+                            }
+
+                            ImGui.TextWrapped("雙王皆可選取且 HP 都大於 1 時使用 Ladonsbite。Hawk's Eye 時使用 Shadowbite。Barrage 優先使用單體 Refulgent Arrow。");
+                            ImGui.Unindent();
+                        }
+
                         if (enabled)
                             DrawBeastmasterOptions(preset);
 

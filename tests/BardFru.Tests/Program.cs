@@ -1,5 +1,6 @@
 using XIVComboExpandedestPlugin.Combos;
 using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.DutyState;
 using Clock = XIVComboExpandedestPlugin.Combos.Environment;
@@ -67,20 +68,67 @@ Check(table.Scans == 10, "10 scans per simulated second");
 client.Zone(2);
 for(int i=0;i<10000;i++) { ++Clock.TickCount64; Check(!BardFruPhase.IsActive(), "other zone"); }
 Check(table.Scans == 10, "no scans elsewhere");
+client.Zone(1238);
+duty.Start();
+var ryne = ice with { ObjectIndex = 1 };
+var gaia = oracle with { ObjectIndex = 2 };
+Frame(true, ryne);
+Check(!BardFruPhase.BothBossesAvailable(), "Ryne only");
+Frame(true, ryne, gaia with { IsTargetable = false });
+Check(!BardFruPhase.BothBossesAvailable(), "Gaia present before she becomes targetable");
+var scans = table.Scans;
+table.Actors = [ryne, gaia];
+Check(BardFruPhase.BothBossesAvailable(), "both bosses targetable");
+foreach (var bad in new[] { ryne with { CurrentHp = 1 }, ryne with { CurrentHp = 0 },
+    ryne with { IsTargetable = false }, ryne with { IsDead = true }, ryne with { BaseId = 0x45A7 },
+    ryne with { ObjectKind = ObjectKind.Player } })
+{
+    table.Actors = [bad, gaia];
+    Check(!BardFruPhase.BothBossesAvailable(), "invalid Ryne");
+    table.Actors = [ryne, bad with { ObjectIndex = 2, BaseId = bad.BaseId == ryne.BaseId ? gaia.BaseId : bad.BaseId }];
+    Check(!BardFruPhase.BothBossesAvailable(), "invalid Gaia");
+}
+table.Actors = [gaia];
+Check(!BardFruPhase.BothBossesAvailable(), "despawn before next scan");
+table.Actors = [ryne with { CurrentHp = 2 }, gaia with { CurrentHp = 2 }];
+Check(BardFruPhase.BothBossesAvailable(), "2 HP each is still valid");
+Check(table.Scans == scans, "live slot reads do not rescan");
+Frame(true);
+Check(!BardFruPhase.BothBossesAvailable(), "Crystallize Time has no twin targets");
+Frame(true, gaia, ryne);
+Check(BardFruPhase.BothBossesAvailable(), "retarget after downtime");
+duty.Wipe();
+Check(!BardFruPhase.BothBossesAvailable(), "wipe overrides cached actors");
+duty.Restart();
+Frame(false, p5, gaia, ryne);
+Check(!BardFruPhase.BothBossesAvailable(), "P5 excludes stale P4 actors");
 BardFruPhase.Dispose();
 Check(client.Clear && duty.Clear, "handlers removed");
 Console.WriteLine($"Bard FRU: {checks} assertions passed");
 
 namespace Dalamud.Game.ClientState.Conditions { public enum ConditionFlag { InCombat } }
 namespace Dalamud.Game.ClientState.Objects.Enums { public enum ObjectKind { BattleNpc, Player } }
+namespace Dalamud.Game.ClientState.Objects.Types
+{
+    interface IBattleChara
+    {
+        uint BaseId { get; }
+        ObjectKind ObjectKind { get; }
+        bool IsTargetable { get; }
+        bool IsDead { get; }
+        uint CurrentHp { get; }
+    }
+}
 namespace Dalamud.Game.DutyState { public record IDutyStateEventArgs; }
 namespace XIVComboExpandedestPlugin.Combos
 {
     static class Environment { internal static long TickCount64; }
-    record Actor(uint BaseId, bool IsTargetable=true, bool IsDead=false, ObjectKind ObjectKind=ObjectKind.BattleNpc);
+    record Actor(uint BaseId, bool IsTargetable=true, bool IsDead=false, ObjectKind ObjectKind=ObjectKind.BattleNpc,
+        int ObjectIndex=0, uint CurrentHp=11943869) : IBattleChara;
     class Table
     {
         public Actor[] Actors = [];
+        public IBattleChara? this[int index] => Array.Find(Actors, actor => actor.ObjectIndex == index);
         public int Scans;
         public Actor[] CharacterManagerObjects { get { Scans++; return Actors; } }
     }
