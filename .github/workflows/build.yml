@@ -40,7 +40,7 @@ jobs:
         run: |
           $archivePath = Join-Path $env:RUNNER_TEMP 'dalamud.zip'
           $libraryPath = Join-Path $env:RUNNER_TEMP 'dalamud'
-          Invoke-WebRequest -Uri 'https://goatcorp.github.io/dalamud-distrib/stg/latest.zip' -OutFile $archivePath
+          Invoke-WebRequest -Uri 'https://goatcorp.github.io/dalamud-distrib/latest.zip' -OutFile $archivePath
           Expand-Archive -LiteralPath $archivePath -DestinationPath $libraryPath -Force
           $dalamudDll = Get-ChildItem -LiteralPath $libraryPath -Filter Dalamud.dll -File -Recurse | Select-Object -First 1
           if (-not $dalamudDll) { throw 'Dalamud.dll was not found.' }
