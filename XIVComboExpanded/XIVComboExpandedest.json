@@ -6,7 +6,10 @@
   "RepoUrl": "https://github.com/Grammernatzi/XIVComboPluginExpandedest",
   "IconUrl": "https://raw.githubusercontent.com/grammernatzi/XIVComboPluginExpandedest/master/res/icon.png",
   "ImageUrls": [],
-  "Changelog": "1.5.0.99:
+  "Changelog": "1.5.0.100:
+    * BST: Fix beast identification in Simple Mode and Capture Helper on Dalamud 15.0.5.0. Existing settings and combo priorities are unchanged.
+
+    1.5.0.99:
     * BRD: Optional FRU P4 Burst Shot switch under Burst Shot into Refulgent Arrow (on by default). While both bosses are targetable and above 1 HP, use Ladonsbite or Shadowbite. Barrage keeps Refulgent Arrow.
 
     1.5.0.98:

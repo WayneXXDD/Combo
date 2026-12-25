@@ -89,7 +89,7 @@ internal static partial class BST
         if (mirage.RowId == 0)
             return PetModels[battle.BaseId] = 0;
         var pet = Service.DataManager.GetExcelSheet<Pet>().FirstOrDefault(x => x.AllowedPetMirage[0].RowId == mirage.RowId);
-        return PetModels[battle.BaseId] = pet.RowId == 0 || pet.Unknown18 <= 0 ? 0u : (uint)pet.Unknown18;
+        return PetModels[battle.BaseId] = FindBeastId(pet.RowId);
     }
 
     public static bool HasTargetEffect(IGameObject? target, uint status) => target is IBattleChara battle && battle.StatusList.Any(x => x.StatusId == status);
@@ -169,5 +169,20 @@ internal static partial class BST
         var manager = ActionManager.Instance();
         action = manager == null ? 0 : SelectBasicAction(manager->Combo.Action, manager->Combo.Timer, ActionReady);
         return action != 0;
+    }
+
+    private static uint FindBeastId(uint petRowId)
+    {
+        if (petRowId == 0)
+            return 0;
+
+        // XBMPet.Pet is stable across the Pet.Unknown18 to Pet.XBMPet schema change.
+        foreach (var beast in Service.DataManager.GetExcelSheet<XBMPet>())
+        {
+            if (beast.Pet.RowId == petRowId)
+                return beast.RowId;
+        }
+
+        return 0;
     }
 }
