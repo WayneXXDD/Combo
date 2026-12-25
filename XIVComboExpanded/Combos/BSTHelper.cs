@@ -3,11 +3,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using Lumina.Excel.Sheets;
+
 using ActionRow = Lumina.Excel.Sheets.Action;
 using BNpcBase = Lumina.Excel.Sheets.Experimental.BNpcBase;
 using Pet = Lumina.Excel.Sheets.Experimental.Pet;
@@ -16,6 +18,7 @@ using XBMPet = Lumina.Excel.Sheets.Experimental.XBMPet;
 
 namespace XIVComboExpandedestPlugin.Combos;
 
+/// <summary>Provides the live gauge, pet data, and action readiness checks for Beastmaster.</summary>
 internal static partial class BST
 {
     private static readonly Dictionary<uint, uint> PetModels = new();
@@ -23,9 +26,8 @@ internal static partial class BST
     private static readonly Dictionary<uint, uint> PetReleases = new();
 
     public static bool FinisherReady => FinisherActions.Count > 0;
+
     public static List<uint> FinisherActions => Service.BeastmasterState.Finisher.Actions;
-    public static bool JustUsed(uint action) => Service.BeastmasterState.JustUsed(action);
-    public static bool InCombat() => Service.Condition[ConditionFlag.InCombat];
 
     public static unsafe BSTGauge JobGauge
     {
@@ -49,10 +51,15 @@ internal static partial class BST
     }
 
     public static bool CurrentPetIsBMPet => CurrentPetId != 0 && Service.DataManager.GetExcelSheet<XBMPet>().Any(x => x.Pet.RowId == CurrentPetId);
+
     public static uint CurrentPetTrickAction => PetAbility(CurrentPetId, 0);
+
     public static uint CurrentPetReleaseAction => PetAbility(CurrentPetId, 1);
+
     public static uint InstinctualComboAxe => AxesForTrick(CurrentPetTrickAction).Instinctual;
+
     public static uint ClockwiseInstinctualAction => AxesForTrick(CurrentPetTrickAction).Clockwise;
+
     public static uint CounterClockwiseInstinctualAction => AxesForTrick(CurrentPetTrickAction).Counterclockwise;
 
     public static bool InInstinctualCombo =>
@@ -60,13 +67,32 @@ internal static partial class BST
         (HasPlayerEffect(Buffs.RampantHeart) || HasPlayerEffect(Buffs.DurantHeart) || HasPlayerEffect(Buffs.EldritchHeart) || HasPlayerEffect(Buffs.VolantHeart));
 
     public static bool CanStartInstinctualCombo => JobGauge.PlayerTP >= 100 && JobGauge.BeastTP >= 100;
+
     public static bool AbleToIntentional => ActionLearned(ClockwiseInstinctualAction) || ActionLearned(CounterClockwiseInstinctualAction);
+
     public static bool RallyLearnt => ActionLearned(Rally);
+
     public static bool RallyingCheerLearnt => ActionLearned(RallyingCheer);
+
     public static bool OnLastHorn => !ActionReady(FirstBattlehorn) && !ActionReady(SecondBattlehorn) && !ActionReady(ThirdBattlehorn);
-    public static bool IsOriginal(uint action) => Service.IconReplacer.OriginalHook(action) == action;
 
     public static RallyingType RallyStackFocus => GetRallyFocus(JobGauge, RallyLearnt, RallyingCheerLearnt);
+
+    public static unsafe float RemainingGCD
+    {
+        get
+        {
+            var manager = ActionManager.Instance();
+            var detail = manager == null ? null : manager->GetRecastGroupDetail(57);
+            return detail == null || !detail->IsActive ? 0 : Math.Max(0, detail->Total - detail->Elapsed);
+        }
+    }
+
+    public static bool JustUsed(uint action) => Service.BeastmasterState.JustUsed(action);
+
+    public static bool InCombat() => Service.Condition[ConditionFlag.InCombat];
+
+    public static bool IsOriginal(uint action) => Service.IconReplacer.OriginalHook(action) == action;
 
     public static unsafe bool PetUnlocked(uint petId)
     {
@@ -93,15 +119,6 @@ internal static partial class BST
     }
 
     public static bool HasTargetEffect(IGameObject? target, uint status) => target is IBattleChara battle && battle.StatusList.Any(x => x.StatusId == status);
-    private static bool HasPlayerEffect(uint status) => HasTargetEffect(Service.ObjectTable.LocalPlayer, status);
-
-    private static uint PetAbility(uint petId, int index)
-    {
-        var cache = index == 0 ? PetTricks : PetReleases;
-        if (cache.TryGetValue(petId, out var cached))
-            return cached;
-        return cache[petId] = petId != 0 && Service.DataManager.GetExcelSheet<Pet>().TryGetRow(petId, out var pet) ? pet.Abilities[index].RowId : 0;
-    }
 
     public static unsafe bool ActionLearned(uint action)
     {
@@ -129,22 +146,6 @@ internal static partial class BST
 
     public static unsafe uint GetRemainingCharges(uint action) => ActionManager.Instance() == null ? 0 : ActionManager.Instance()->GetCurrentCharges(action);
 
-    public static unsafe float RemainingGCD
-    {
-        get
-        {
-            var manager = ActionManager.Instance();
-            var detail = manager == null ? null : manager->GetRecastGroupDetail(57);
-            return detail == null || !detail->IsActive ? 0 : Math.Max(0, detail->Total - detail->Elapsed);
-        }
-    }
-
-    private static unsafe float RemainingCooldown(uint action)
-    {
-        var manager = ActionManager.Instance();
-        return manager == null ? float.MaxValue : Math.Max(0, manager->GetRecastTime(ActionType.Action, action) - manager->GetRecastTimeElapsed(ActionType.Action, action));
-    }
-
     public static unsafe bool CanWeave()
     {
         var player = Service.ObjectTable.LocalPlayer;
@@ -169,6 +170,22 @@ internal static partial class BST
         var manager = ActionManager.Instance();
         action = manager == null ? 0 : SelectBasicAction(manager->Combo.Action, manager->Combo.Timer, ActionReady);
         return action != 0;
+    }
+
+    private static bool HasPlayerEffect(uint status) => HasTargetEffect(Service.ObjectTable.LocalPlayer, status);
+
+    private static uint PetAbility(uint petId, int index)
+    {
+        var cache = index == 0 ? PetTricks : PetReleases;
+        if (cache.TryGetValue(petId, out var cached))
+            return cached;
+        return cache[petId] = petId != 0 && Service.DataManager.GetExcelSheet<Pet>().TryGetRow(petId, out var pet) ? pet.Abilities[index].RowId : 0;
+    }
+
+    private static unsafe float RemainingCooldown(uint action)
+    {
+        var manager = ActionManager.Instance();
+        return manager == null ? float.MaxValue : Math.Max(0, manager->GetRecastTime(ActionType.Action, action) - manager->GetRecastTimeElapsed(ActionType.Action, action));
     }
 
     private static uint FindBeastId(uint petRowId)

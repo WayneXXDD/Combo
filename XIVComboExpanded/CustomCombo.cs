@@ -2,14 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.CompilerServices;
+
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.JobGauge.Types;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Statuses;
 using Dalamud.Utility;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+
 using XIVComboExpandedestPlugin.Attributes;
 
 namespace XIVComboExpandedestPlugin.Combos
@@ -28,7 +28,8 @@ namespace XIVComboExpandedestPlugin.Combos
         /// </summary>
         protected CustomCombo()
         {
-            var presetInfo = this.Preset.GetAttribute<CustomComboInfoAttribute>();
+            var presetInfo = this.Preset.GetAttribute<CustomComboInfoAttribute>()
+                ?? throw new InvalidOperationException($"Missing combo metadata for {this.Preset}.");
             this.JobID = presetInfo.JobID;
             this.ClassID = this.JobID switch
             {
@@ -261,7 +262,8 @@ namespace XIVComboExpandedestPlugin.Combos
         /// </summary>
         /// <param name="effectID">Status effect ID.</param>
         /// <returns>Status object or null.</returns>
-        protected static IStatus? FindEffect(ushort effectID) => FindEffect(effectID, LocalPlayer, (uint)LocalPlayer?.GameObjectId);
+        protected static IStatus? FindEffect(ushort effectID)
+            => LocalPlayer is { } player ? FindEffect(effectID, player, (uint)player.GameObjectId) : null;
 
         /// <summary>
         /// Find if an effect on the target exists.
@@ -277,7 +279,8 @@ namespace XIVComboExpandedestPlugin.Combos
         /// </summary>
         /// <param name="effectID">Status effect ID.</param>
         /// <returns>Status object or null.</returns>
-        protected static IStatus? FindTargetEffect(ushort effectID) => FindEffect(effectID, CurrentTarget, (uint)LocalPlayer?.GameObjectId);
+        protected static IStatus? FindTargetEffect(ushort effectID)
+            => LocalPlayer is { } player ? FindEffect(effectID, CurrentTarget, (uint)player.GameObjectId) : null;
 
         /// <summary>
         /// Find if an effect on the player exists.

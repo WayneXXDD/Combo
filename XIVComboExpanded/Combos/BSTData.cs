@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace XIVComboExpandedestPlugin.Combos;
 
+/// <summary>Defines Beastmaster identifiers, trick groups, and gauge values.</summary>
 internal static partial class BST
 {
     public const byte JobID = 43;
@@ -50,6 +51,129 @@ internal static partial class BST
         BorrowScale = 47243,
         BorrowSoul = 47244,
         BorrowAsh = 47245;
+
+    private static readonly List<uint> RampantTricks =
+    [
+         TrickActions.CusithRake,
+         TrickActions.SquirrelSomersaultSlash,
+         TrickActions.LambFleeceButt,
+         TrickActions.OpoopoStoneThrow,
+         TrickActions.DiremiteDeadlyThrust,
+         TrickActions.MandragoraBudbutt,
+         TrickActions.PukFireball,
+         TrickActions.SabotenderNaturalNeedles,
+         TrickActions.BuffaloHeave,
+         TrickActions.SprigganRomp,
+         TrickActions.GoobbueBeatdown,
+         TrickActions.DrakeBurningCyclone,
+         TrickActions.AntlingMandibleBite,
+         TrickActions.ChimeratheLionsBreath,
+         TrickActions.MorbolVineProbe,
+    ];
+
+    private static readonly List<uint> EldritchTricks =
+    [
+         TrickActions.DodoFowlStench,
+         TrickActions.CoblynBestialThunder,
+         TrickActions.GeshunpestDarkThunder,
+         TrickActions.SlimeDigest,
+         TrickActions.GolemBoulderClap,
+         TrickActions.AdamantoiseBestialThunderII,
+         TrickActions.WormSandBreath,
+         TrickActions.GigantoadBestialBlizzardII,
+         TrickActions.CoeurlBlaster,
+         TrickActions.TreantAcornBomb,
+         TrickActions.RottinggoobbueDirtySneeze,
+         TrickActions.RafflesiaBloodyCaress,
+         TrickActions.BehemothThunderbolt,
+    ];
+
+    private static readonly List<uint> DurantTricks =
+    [
+         TrickActions.PugilScrewdriver,
+         TrickActions.MegalocrabDrenchingBlow,
+         TrickActions.CrabBubbleShower,
+         TrickActions.MantisStandingChine,
+         TrickActions.DullahanIronJustice,
+         TrickActions.ZizIceBreath,
+         TrickActions.ApkalluFlyingSardine,
+         TrickActions.UragniteFrostBreath,
+         TrickActions.RaptorFrostBreath,
+         TrickActions.SalamanderBrackishRain,
+         TrickActions.CobraDrippingFang,
+         TrickActions.HydraMainTrap,
+         TrickActions.IcegolemIceGuillotine,
+         TrickActions.KarlabosImpale,
+    ];
+
+    private static readonly List<uint> VolantTricks =
+    [
+         TrickActions.WespeSharpSting,
+         TrickActions.VultureWingCutter,
+         TrickActions.BatBloodDrain,
+         TrickActions.FlyingtrapSourSough,
+         TrickActions.ColibriLoop,
+         TrickActions.GhostFellGale,
+         TrickActions.DamselflyCursedSphere,
+         TrickActions.ZuFlyingFrenzy,
+    ];
+
+    public enum InstinctualAffinity : byte
+    {
+        /// <summary>No active affinity.</summary>
+        None = 0,
+
+        /// <summary>Volant affinity.</summary>
+        Volant = 1,
+
+        /// <summary>Rampant affinity.</summary>
+        Rampant = 2,
+
+        /// <summary>Durant affinity.</summary>
+        Durant = 3,
+
+        /// <summary>Eldritch affinity.</summary>
+        Eldritch = 4,
+
+        /// <summary>Sunstrider affinity for Calamity.</summary>
+        Sunstrider = 5,
+
+        /// <summary>Moonstalker affinity for Risen Fall.</summary>
+        Moonstalker = 6,
+
+        /// <summary>Wavering Heart affinity.</summary>
+        WaveringHeart = 7,
+    }
+
+    public enum TrickTypes
+    {
+        /// <summary>Tricks paired with Mistral Axe.</summary>
+        Durant,
+
+        /// <summary>Tricks paired with Spinning Axe.</summary>
+        Eldritch,
+
+        /// <summary>Tricks paired with Gale Axe.</summary>
+        Volant,
+
+        /// <summary>Tricks paired with Avalanche Axe.</summary>
+        Rampant,
+
+        /// <summary>No matching trick.</summary>
+        None,
+    }
+
+    public enum RallyingType
+    {
+        /// <summary>No preferred rally action.</summary>
+        None,
+
+        /// <summary>Prioritize the master's stacks.</summary>
+        Rally,
+
+        /// <summary>Prioritize the beast's stacks.</summary>
+        RallyingCheer,
+    }
 
     public static class TrickActions
     {
@@ -159,13 +283,11 @@ internal static partial class BST
             KarlabosTailScrew = 45030,
             RafflesiaBlightedBouquet = 45032,
             BehemothMeteor = 45034;
-
     }
 
     public static class Buffs
     {
         public const uint
-
             VolantHeart = 4595,
             RampantHeart = 4596,
             DurantHeart = 4597,
@@ -195,82 +317,5 @@ internal static partial class BST
             EnhancedRally = 756,
             EnhancedRallyingCheer = 757,
             InstinctualMastery = 758;
-
     }
-
-    private static List<uint> RampantTricks =
-    [
-         TrickActions.CusithRake,
-         TrickActions.SquirrelSomersaultSlash,
-         TrickActions.LambFleeceButt,
-         TrickActions.OpoopoStoneThrow,
-         TrickActions.DiremiteDeadlyThrust,
-         TrickActions.MandragoraBudbutt,
-         TrickActions.PukFireball,
-         TrickActions.SabotenderNaturalNeedles,
-         TrickActions.BuffaloHeave,
-         TrickActions.SprigganRomp,
-         TrickActions.GoobbueBeatdown,
-         TrickActions.DrakeBurningCyclone,
-         TrickActions.AntlingMandibleBite,
-         TrickActions.ChimeratheLionsBreath,
-         TrickActions.MorbolVineProbe,
-    ];
-
-    private static List<uint> EldritchTricks =
-    [
-         TrickActions.DodoFowlStench,
-         TrickActions.CoblynBestialThunder,
-         TrickActions.GeshunpestDarkThunder,
-         TrickActions.SlimeDigest,
-         TrickActions.GolemBoulderClap,
-         TrickActions.AdamantoiseBestialThunderII,
-         TrickActions.WormSandBreath,
-         TrickActions.GigantoadBestialBlizzardII,
-         TrickActions.CoeurlBlaster,
-         TrickActions.TreantAcornBomb,
-         TrickActions.RottinggoobbueDirtySneeze,
-         TrickActions.RafflesiaBloodyCaress,
-         TrickActions.BehemothThunderbolt,
-    ];
-
-    private static List<uint> DurantTricks =
-    [
-         TrickActions.PugilScrewdriver,
-         TrickActions.MegalocrabDrenchingBlow,
-         TrickActions.CrabBubbleShower,
-         TrickActions.MantisStandingChine,
-         TrickActions.DullahanIronJustice,
-         TrickActions.ZizIceBreath,
-         TrickActions.ApkalluFlyingSardine,
-         TrickActions.UragniteFrostBreath,
-         TrickActions.RaptorFrostBreath,
-         TrickActions.SalamanderBrackishRain,
-         TrickActions.CobraDrippingFang,
-         TrickActions.HydraMainTrap,
-         TrickActions.IcegolemIceGuillotine,
-         TrickActions.KarlabosImpale,
-
-    ];
-
-    private static List<uint> VolantTricks =
-    [
-         TrickActions.WespeSharpSting,
-         TrickActions.VultureWingCutter,
-         TrickActions.BatBloodDrain,
-         TrickActions.FlyingtrapSourSough,
-         TrickActions.ColibriLoop,
-         TrickActions.GhostFellGale,
-         TrickActions.DamselflyCursedSphere,
-         TrickActions.ZuFlyingFrenzy,
-    ];
-
-    public enum InstinctualAffinity : byte
-    {
-        None = 0, Volant = 1, Rampant = 2, Durant = 3, Eldritch = 4,
-        Sunstrider = 5, Moonstalker = 6, WaveringHeart = 7,
-    }
-
-    public enum TrickTypes { Durant, Eldritch, Volant, Rampant, None }
-    public enum RallyingType { None, Rally, RallyingCheer }
 }

@@ -29,18 +29,11 @@ namespace XIVComboExpandedestPlugin
         {
             this.RespectCloseHotkey = true;
 
-            this.groupedPresets = Enum
-                .GetValues<CustomComboPreset>()
-                .Select(preset => (
-                    PresetInfo: (preset, Info: preset.GetAttribute<CustomComboInfoAttribute>()),
-                    Ordering: preset.GetAttribute<OrderedEnumAttribute>()))
-                .Where(tpl => tpl.PresetInfo.Info != null && tpl.Ordering != null)
-                .OrderBy(tpl => tpl.PresetInfo.Info.JobName)
-                .ThenBy(tpl => tpl.Ordering.Order)
-                .GroupBy(tpl => tpl.PresetInfo.Info.JobName)
-                .ToDictionary(
-                    tpl => tpl.Key,
-                    tpl => tpl.Select(tpl => tpl.PresetInfo).ToList());
+            this.groupedPresets = GetOrderedPresets()
+                .OrderBy(entry => entry.Info.JobName)
+                .ThenBy(entry => entry.Order)
+                .GroupBy(entry => entry.Info.JobName, entry => (entry.Preset, entry.Info))
+                .ToDictionary(group => group.Key, group => group.ToList());
 
             this.SizeCondition = ImGuiCond.FirstUseEver;
             this.Size = new Vector2(740, 490);
@@ -177,7 +170,7 @@ namespace XIVComboExpandedestPlugin
                             var conflictText = conflicts.Select(preset =>
                             {
                                 var info = preset.GetAttribute<CustomComboInfoAttribute>();
-                                return $"\n - {info.FancyName}";
+                                return $"\n - {info?.FancyName ?? preset.ToString()}";
                             }).Aggregate((t1, t2) => $"{t1}{t2}");
 
                             ImGui.TextColored(this.shadedColor, $"Conflicts with: {conflictText}");
@@ -202,26 +195,7 @@ namespace XIVComboExpandedestPlugin
                             DrawBeastmasterOptions(preset);
 
                         if (preset == CustomComboPreset.DancerDanceComboCompatibility && enabled)
-                        {
-                            var actions = Service.Configuration.DancerDanceCompatActionIDs.Cast<int>().ToArray();
-
-                            ImGui.Indent();
-                            var inputChanged = false;
-                            inputChanged |= ImGui.InputInt("Emboite (Red) ActionID", ref actions[0], 0);
-                            inputChanged |= ImGui.InputInt("Entrechat (Blue) ActionID", ref actions[1], 0);
-                            inputChanged |= ImGui.InputInt("Jete (Green) ActionID", ref actions[2], 0);
-                            inputChanged |= ImGui.InputInt("Pirouette (Yellow) ActionID", ref actions[3], 0);
-                            ImGui.Unindent();
-
-                            if (inputChanged)
-                            {
-                                Service.Configuration.DancerDanceCompatActionIDs = actions.Cast<uint>().ToArray();
-                                Service.IconReplacer.UpdateEnabledActionIDs();
-                                Service.Configuration.Save();
-                            }
-
-                            ImGui.Spacing();
-                        }
+                            DrawDanceActionIds();
 
                         if (preset == CustomComboPreset.ReaperRegressFeature && enabled)
                         {
@@ -241,8 +215,12 @@ namespace XIVComboExpandedestPlugin
                             ImGui.Spacing();
                         }
 
-                        if (new[] { CustomComboPreset.AstrologianLucidReminderFeature, CustomComboPreset.RedMageLucidReminderFeature, CustomComboPreset.SageLucidReminderFeature,
-                                    CustomComboPreset.ScholarLucidReminderFeature, CustomComboPreset.SummonerLucidReminderFeature, CustomComboPreset.WhiteMageLucidReminderFeature, }.Contains(preset) && enabled)
+                        if (enabled && preset is CustomComboPreset.AstrologianLucidReminderFeature
+                            or CustomComboPreset.RedMageLucidReminderFeature
+                            or CustomComboPreset.SageLucidReminderFeature
+                            or CustomComboPreset.ScholarLucidReminderFeature
+                            or CustomComboPreset.SummonerLucidReminderFeature
+                            or CustomComboPreset.WhiteMageLucidReminderFeature)
                         {
                             int lucidThreshold = (int)Service.Configuration.LucidMPThreshold;
                             var lucidOffset = (float)Service.Configuration.LucidCooldownOffset;
@@ -285,6 +263,47 @@ namespace XIVComboExpandedestPlugin
             ImGui.EndChild();
         }
 
+        private static IEnumerable<(CustomComboPreset Preset, CustomComboInfoAttribute Info, int Order)> GetOrderedPresets()
+        {
+            foreach (var preset in Enum.GetValues<CustomComboPreset>())
+            {
+                if (preset.GetAttribute<CustomComboInfoAttribute>() is { } info && preset.GetAttribute<OrderedEnumAttribute>() is { } ordering)
+                    yield return (preset, info, ordering.Order);
+            }
+        }
+
+        private static void DrawDanceActionIds()
+        {
+            var ids = Service.Configuration.DancerDanceCompatActionIDs;
+            uint[]? updated = null;
+
+            void DrawActionId(string label, int index)
+            {
+                var input = (int)Math.Min(ids[index], int.MaxValue);
+                if (!ImGui.InputInt(label, ref input, 0) || input < 0)
+                    return;
+
+                updated ??= (uint[])ids.Clone();
+                updated[index] = (uint)input;
+            }
+
+            ImGui.Indent();
+            DrawActionId("Emboite (Red) ActionID", 0);
+            DrawActionId("Entrechat (Blue) ActionID", 1);
+            DrawActionId("Jete (Green) ActionID", 2);
+            DrawActionId("Pirouette (Yellow) ActionID", 3);
+            ImGui.Unindent();
+
+            if (updated != null)
+            {
+                Service.Configuration.DancerDanceCompatActionIDs = updated;
+                Service.IconReplacer.UpdateEnabledActionIDs();
+                Service.Configuration.Save();
+            }
+
+            ImGui.Spacing();
+        }
+
         private static void DrawBeastmasterOptions(CustomComboPreset preset)
         {
             var config = Service.Configuration;
@@ -315,6 +334,7 @@ namespace XIVComboExpandedestPlugin
                         config.BeastmasterIntentionalTP = intentionalTP;
                         config.BeastmasterInfinitiveCombo = finisher;
                     }
+
                     break;
 
                 case CustomComboPreset.BeastmasterBorrowFeature:

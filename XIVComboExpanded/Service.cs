@@ -28,6 +28,9 @@ namespace XIVComboExpandedestPlugin
         /// </summary>
         internal static IconReplacer IconReplacer { get; set; } = null!;
 
+        /// <summary>
+        /// Gets or sets the shared Beastmaster combat state.
+        /// </summary>
         internal static BeastmasterState BeastmasterState { get; set; } = null!;
 
         /// <summary>

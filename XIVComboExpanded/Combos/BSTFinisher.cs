@@ -3,11 +3,12 @@ using System.Collections.Generic;
 
 namespace XIVComboExpandedestPlugin.Combos;
 
-// / <summary>Advances only when an expected action has actually been observed.</summary>
-internal sealed class BeastmasterFinisher
+/// <summary>Advances only when an expected action has been observed.</summary>
+internal sealed class BSTFinisher
 {
-    internal List<uint> Actions { get; } = new();
     private long? startedAt;
+
+    internal List<uint> Actions { get; } = new();
 
     internal void Update(long now, bool canStart, uint counterclockwiseAction)
     {

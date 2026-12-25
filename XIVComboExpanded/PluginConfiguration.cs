@@ -81,10 +81,29 @@ namespace XIVComboExpandedestPlugin
         /// </summary>
         public bool BardFruTwinTargets { get; set; } = true;
 
+        /// <summary>
+        /// Gets or sets the minimum player and beast TP for the Instinctual combo.
+        /// </summary>
         public int BeastmasterInstinctualTP { get; set; } = 100;
+
+        /// <summary>
+        /// Gets or sets the minimum player and beast TP for the Intentional combo.
+        /// </summary>
         public int BeastmasterIntentionalTP { get; set; } = 100;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Intentional combo sets up the Infinitive combo.
+        /// </summary>
         public bool BeastmasterInfinitiveCombo { get; set; } = false;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to cycle beasts with Parting Blow.
+        /// </summary>
         public bool BeastmasterCycleBeasts { get; set; } = false;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to restrict Borrow replacement to the current horn.
+        /// </summary>
         public bool BeastmasterBorrowCurrentHornOnly { get; set; } = false;
 
         /// <summary>

@@ -95,7 +95,7 @@ namespace XIVComboExpandedestPlugin.Combos
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             var gauge = GetJobGauge<SMNGauge>();
-            if (Service.BuddyList.PetBuddy == null && gauge.SummonTimerRemaining == 0 && gauge.Attunement == 0)
+            if (Service.BuddyList.PetBuddy == null && gauge.SummonTimerRemaining == 0 && gauge.AttunementCount == 0 && gauge.AttunementType == SummonAttunement.None)
                 return SMN.SummonCarbuncle;
 
             return actionID;

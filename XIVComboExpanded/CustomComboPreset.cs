@@ -1163,7 +1163,7 @@ namespace XIVComboExpandedestPlugin
 
         [OrderedEnum]
         [CustomComboInfo("Plentiful Harvest → Perfectio Feature", "Replaces Plentiful Harvest with Perfectio when Perfectio is available.", RPR.JobID, RPR.PlentifulHarvest)]
-        ReaperPlentifulHarvestToPerfectioFeature = 3999,       
+        ReaperPlentifulHarvestToPerfectioFeature = 3999,
 
         #endregion
         // ====================================================================================

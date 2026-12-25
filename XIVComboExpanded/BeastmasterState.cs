@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -20,8 +21,7 @@ internal sealed unsafe class BeastmasterState : IDisposable
     private uint lastSequence;
     private bool hasSequence;
 
-    internal BeastmasterFinisher Finisher { get; } = new();
-
+    /// <summary>Initializes a new instance of the <see cref="BeastmasterState"/> class.</summary>
     internal BeastmasterState()
     {
         this.receiveHook = Service.GameInteropProvider.HookFromAddress<ActionEffectHandler.Delegates.Receive>(
@@ -29,14 +29,21 @@ internal sealed unsafe class BeastmasterState : IDisposable
         XIVComboExpandedestPlugin.Framework.Update += this.Update;
     }
 
-    internal bool JustUsed(uint action) => this.timestamps.TryGetValue(action, out var when) && Environment.TickCount64 - when <= 3000;
+    /// <summary>Gets the action sequence tracked for the current beast and battlehorn.</summary>
+    internal BSTFinisher Finisher { get; } = new();
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         XIVComboExpandedestPlugin.Framework.Update -= this.Update;
         this.receiveHook.Dispose();
         this.Reset();
     }
+
+    /// <summary>Checks whether the player completed this action in the last three seconds.</summary>
+    /// <param name="action">The action ID recorded on completion.</param>
+    /// <returns>True if the action was observed within the time window.</returns>
+    internal bool JustUsed(uint action) => this.timestamps.TryGetValue(action, out var when) && Environment.TickCount64 - when <= 3000;
 
     private void Reset()
     {
@@ -81,9 +88,11 @@ internal sealed unsafe class BeastmasterState : IDisposable
                 return;
             }
 
-            this.Finisher.Update(Environment.TickCount64,
+            this.Finisher.Update(
+                Environment.TickCount64,
                 gauge.MasterInstinct >= 2 && gauge.PetInstinct >= 1 && gauge.PlayerTP >= 100 && gauge.BeastTP >= 100 &&
-                BST.ActionReady(BST.Rally) && BST.ActionReady(BST.RallyingCheer), BST.CounterClockwiseInstinctualAction);
+                BST.ActionReady(BST.Rally) && BST.ActionReady(BST.RallyingCheer),
+                BST.CounterClockwiseInstinctualAction);
         }
         catch (Exception ex)
         {

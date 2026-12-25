@@ -3,11 +3,13 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace XIVComboExpandedestPlugin.Combos;
 
+/// <summary>Defines the Beastmaster action replacements for each preset.</summary>
 internal static partial class BST
 {
     internal class BeastmasterSimpleMode : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterSimpleMode;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID != SmashAxe)
@@ -60,7 +62,8 @@ internal static partial class BST
                 if (CanStartInstinctualCombo || InInstinctualCombo)
                 {
                     bool cantOmniDirection = !ActionLearned(ClockwiseInstinctualAction) || !ActionLearned(CounterClockwiseInstinctualAction);
-                    if (RallyStackFocus is RallyingType.None or RallyingType.Rally || (cantOmniDirection && !ActionLearned(CounterClockwiseInstinctualAction))) // Prioritize our stacks
+                    // Prioritize the master's stacks.
+                    if (RallyStackFocus is RallyingType.None or RallyingType.Rally || (cantOmniDirection && !ActionLearned(CounterClockwiseInstinctualAction)))
                     {
                         if (ActionReady(Trick))
                             return Trick;
@@ -81,7 +84,7 @@ internal static partial class BST
             else if (ActionLearned(InstinctualComboAxe))
             {
                 // Fallback to instinctual
-                if (RallyStackFocus is RallyingType.None or RallyingType.Rally) // Prioritize our stacks
+                if (RallyStackFocus is RallyingType.None or RallyingType.Rally)
                 {
                     if (ActionReady(Trick))
                         return Trick;
@@ -97,10 +100,10 @@ internal static partial class BST
                     if (ActionReady(Trick))
                         return Trick;
                 }
-
             }
-            else if (InstinctualComboAxe == 0) // If somehow you're at level 4-7 with a pet that isn't Rampant
+            else if (InstinctualComboAxe == 0)
             {
+                // At levels 4-7 the pet may lack a Rampant trick.
                 if (ActionReady(AvalancheAxe))
                     return AvalancheAxe;
             }
@@ -140,6 +143,7 @@ internal static partial class BST
     internal class BeastmasterInstinctualCombo : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterInstinctualCombo;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID is not (AvalancheAxe or MistralAxe or SpinningAxe or GaleAxe))
@@ -148,7 +152,7 @@ internal static partial class BST
             if (!MeetsTP(JobGauge, Service.Configuration.BeastmasterInstinctualTP, InInstinctualCombo))
                 return BlockedAction;
 
-            if (RallyStackFocus is RallyingType.None or RallyingType.Rally) // Prioritize our stacks
+            if (RallyStackFocus is RallyingType.None or RallyingType.Rally)
             {
                 if (ActionReady(Trick))
                     return Trick;
@@ -172,6 +176,7 @@ internal static partial class BST
     internal class BeastmasterIntentionalCombo : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterIntentionalCombo;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID is not Trick)
@@ -203,7 +208,7 @@ internal static partial class BST
             if (!MeetsTP(JobGauge, Service.Configuration.BeastmasterIntentionalTP, InInstinctualCombo))
                 return BlockedAction;
 
-            if (RallyStackFocus is RallyingType.None or RallyingType.Rally) // Prioritize our stacks
+            if (RallyStackFocus is RallyingType.None or RallyingType.Rally)
             {
                 if (ActionReady(Trick))
                     return Trick;
@@ -227,6 +232,7 @@ internal static partial class BST
     internal class BeastmasterCaptureHelper : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterCaptureHelper;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID is not Capture)
@@ -246,6 +252,7 @@ internal static partial class BST
     internal class BeastmasterBattlehornLockout : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterBattlehornLockout;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID is not (FirstBattlehorn or SecondBattlehorn or ThirdBattlehorn))
@@ -261,6 +268,7 @@ internal static partial class BST
     internal class BeastmasterBorrowFeature : CustomCombo
     {
         protected override CustomComboPreset Preset => CustomComboPreset.BeastmasterBorrowFeature;
+
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (actionID is not Borrow)

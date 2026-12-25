@@ -39,7 +39,7 @@ Check(BST.GetRallyFocus(gauge, true, true) == BST.RallyingType.None, "Both stack
 gauge.Instinct = 0;
 Check(BST.GetRallyFocus(gauge, true, false) == BST.RallyingType.Rally, "Early level Rally focus");
 
-var finisher = new BeastmasterFinisher();
+var finisher = new BSTFinisher();
 finisher.Update(0, true, 0);
 Check(finisher.Actions.Count == 0, "Unknown pet cannot begin finisher");
 finisher.Update(0, true, BST.GaleAxe);

@@ -329,7 +329,6 @@ namespace XIVComboExpandedestPlugin.Combos
                         debuffID = All.Debuffs.Addle; break;
                     case All.Feint:
                         debuffID = All.Debuffs.Feint; break;
-
                 }
 
                 var debuff = FindTargetEffectAny(debuffID);

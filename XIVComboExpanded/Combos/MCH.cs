@@ -153,7 +153,6 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-
             var currentAction = MachinistChainsawFeature.ChooseChainsawAction(level, this.FilteredLastComboMove);
 
             var cooldownElapsed = GetCooldown(currentAction).CooldownElapsed;
@@ -239,7 +238,8 @@ namespace XIVComboExpandedestPlugin.Combos
                     return MCH.Chainsaw;
                 if (OriginalHook(MCH.Chainsaw) != MCH.Chainsaw) // Excavator
                     return OriginalHook(MCH.Chainsaw);
-                if (GetCooldown(MCH.Drill).CooldownRemaining <= 20) // Drill/Bioblaster if not full on charges
+                // Drill/Bioblaster if not full on charges
+                if (GetCooldown(MCH.Drill).CooldownRemaining <= 20)
                 {
                     if (IsEnabled(CustomComboPreset.MachinistBioDrillFeature) && CanUseAction(MCH.Bioblaster))
                         if (Array.Exists(aoes, element => element == lastComboMove) && !HasEffect(MCH.Buffs.Reassemble) && !HasEffect(MCH.Buffs.Reassemble))

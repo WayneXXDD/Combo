@@ -60,10 +60,15 @@ namespace XIVComboExpandedestPlugin
             });
         }
 
+        /// <summary>
+        /// Gets the framework used for movement updates.
+        /// </summary>
         [PluginService]
         public static IFramework Framework { get; private set; } = null!;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the plugin display name.
+        /// </summary>
         public string Name => "XIV Combo Expandedest";
 
         /// <inheritdoc/>

@@ -150,6 +150,7 @@ namespace XIVComboExpandedestPlugin.Combos
                     return actionID;
                 return OriginalHook(PLD.Atonement);
             }
+
             return actionID;
         }
     }

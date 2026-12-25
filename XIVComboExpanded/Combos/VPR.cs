@@ -198,7 +198,6 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-
             var gauge = GetJobGauge<VPRGauge>();
             var maxTribute = CanUseAction(VPR.Ouroboros) ? 5 : 4;
             var tribute = (int)gauge.AnguineTribute;
@@ -354,6 +353,7 @@ namespace XIVComboExpandedestPlugin.Combos
                     if (HasEffect(VPR.Buffs.HonedSteel))
                         return VPR.SteelFangs;
                 }
+
                 if (actionID == VPR.SteelMaw || actionID == VPR.ReavingMaw)
                 {
                     if (HasEffect(VPR.Buffs.HonedReavers))

@@ -3,6 +3,7 @@ using System;
 
 namespace XIVComboExpandedestPlugin.Combos;
 
+/// <summary>Maps Beastmaster tricks, gauge values, and combo history to action choices.</summary>
 internal static partial class BST
 {
     internal static (uint Instinctual, uint Clockwise, uint Counterclockwise) AxesForTrick(uint trick)

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.JobGauge.Enums;
@@ -42,6 +41,9 @@ namespace XIVComboExpandedestPlugin.Combos
             Brotherhood = 7396,
             RiddleOfWind = 25766,
             Thunderclap = 25762;
+
+        public static bool HasChakra(MNKGauge gauge, BeastChakra chakra) =>
+            gauge.BeastChakra1 == chakra || gauge.BeastChakra2 == chakra || gauge.BeastChakra3 == chakra;
 
         public static class Buffs
         {
@@ -159,7 +161,7 @@ namespace XIVComboExpandedestPlugin.Combos
             if ((!InMeleeRange() || CurrentTarget?.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.Pc) && CanUseAction(MNK.Thunderclap) && IsEnabled(CustomComboPreset.MonkDragonClapFeature))
                 return MNK.Thunderclap;
 
-            if (IsEnabled(CustomComboPreset.MonkDragonKickBalanceFeature) && !gauge.BeastChakra.Contains(BeastChakra.None) && CanUseAction(OriginalHook(MNK.MasterfulBlitz)))
+            if (IsEnabled(CustomComboPreset.MonkDragonKickBalanceFeature) && !MNK.HasChakra(gauge, BeastChakra.None) && CanUseAction(OriginalHook(MNK.MasterfulBlitz)))
                 return OriginalHook(MNK.MasterfulBlitz);
 
             if (HasEffect(MNK.Buffs.RaptorForm))
@@ -213,7 +215,7 @@ namespace XIVComboExpandedestPlugin.Combos
 
                 if (IsEnabled(CustomComboPreset.MonkDragonKickBalanceFeature))
                 {
-                    if (!gauge.BeastChakra.Contains(BeastChakra.None) && CanUseAction(OriginalHook(MNK.MasterfulBlitz)))
+                    if (!MNK.HasChakra(gauge, BeastChakra.None) && CanUseAction(OriginalHook(MNK.MasterfulBlitz)))
                         return OriginalHook(MNK.MasterfulBlitz);
                 }
 
@@ -299,13 +301,13 @@ namespace XIVComboExpandedestPlugin.Combos
                         case 3:
                             return MNK.FourPointFury;
                         case 2:
-                            if (!gauge.BeastChakra.Contains(BeastChakra.Raptor))
+                            if (!MNK.HasChakra(gauge, BeastChakra.Raptor))
                                 return MNK.FourPointFury;
                             return MNK.Rockbreaker;
                         case 1:
-                            if (gauge.BeastChakra.Contains(BeastChakra.OpoOpo) && !gauge.BeastChakra.Contains(BeastChakra.Raptor))
+                            if (MNK.HasChakra(gauge, BeastChakra.OpoOpo) && !MNK.HasChakra(gauge, BeastChakra.Raptor))
                                 return MNK.FourPointFury;
-                            if (!gauge.BeastChakra.Contains(BeastChakra.Coeurl))
+                            if (!MNK.HasChakra(gauge, BeastChakra.Coeurl))
                                 return MNK.Rockbreaker;
                             return OriginalHook(MNK.ArmOfTheDestroyer);
                     }
@@ -369,7 +371,7 @@ namespace XIVComboExpandedestPlugin.Combos
         {
             bool hasForm = HasEffect(MNK.Buffs.FormlessFist) || HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.OpoOpoForm);
 
-            if (new[] { MNK.Bootshine, MNK.LeapingOpo, MNK.DragonKick }.Contains(actionID) && hasForm && (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist)))
+            if ((actionID is MNK.Bootshine or MNK.LeapingOpo or MNK.DragonKick) && hasForm && (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist)))
             {
                 var gauge = GetJobGauge<MNKGauge>();
                 if (gauge.OpoOpoFury > 0 || level < MNK.Levels.DragonKick)
